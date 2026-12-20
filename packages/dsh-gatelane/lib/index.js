@@ -229,6 +229,145 @@ function registerTools(ctx, defineTool2, options = {}) {
   return names;
 }
 
+// packages/dsh-gatelane/src/panel.ts
+var DEFAULT_BOARD_URL = "http://127.0.0.1:4173";
+var PANEL_ROUTE = "/api/gatelane/panel";
+var LOOPBACK_HOSTS = ["127.0.0.1", "localhost", "::1", "[::1]"];
+function normalizeBoardBase(input) {
+  if (typeof input !== "string") return null;
+  const raw = input.trim();
+  if (!raw) return null;
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  const host = url.hostname.toLowerCase();
+  if (!LOOPBACK_HOSTS.includes(host)) return null;
+  if (url.username || url.password || url.search || url.hash) return null;
+  if (url.pathname !== "/" && url.pathname !== "") return null;
+  return `${url.protocol}//${url.host}`;
+}
+function errorMessage(error) {
+  if (error instanceof Error) return error.message;
+  return String(error);
+}
+async function fetchJsonWithTimeout(fetchImpl, url, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error(`\u8BF7\u6C42\u8D85\u65F6\uFF08${timeoutMs}ms\uFF09`);
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function defaultFetchJson() {
+  return (url, init) => fetch(url, init);
+}
+async function loadPanelPayload(base, projectId, deps = {}) {
+  const normalized = normalizeBoardBase(base);
+  if (!normalized) throw new Error("\u770B\u677F\u5730\u5740\u5FC5\u987B\u662F\u672C\u673A\u56DE\u73AF\u5730\u5740\uFF0C\u4F8B\u5982 http://127.0.0.1:4173");
+  const fetchImpl = deps.fetchImpl ?? defaultFetchJson();
+  const timeoutMs = deps.timeoutMs ?? 4e3;
+  let workspace;
+  let requirements;
+  let bugs;
+  try {
+    const [ws, reqs, bugList] = await Promise.all([
+      fetchJsonWithTimeout(fetchImpl, `${normalized}/api/workspace`, timeoutMs),
+      fetchJsonWithTimeout(fetchImpl, `${normalized}/api/requirements`, timeoutMs),
+      fetchJsonWithTimeout(fetchImpl, `${normalized}/api/bugs`, timeoutMs)
+    ]);
+    workspace = ws;
+    requirements = reqs;
+    bugs = bugList;
+  } catch (error) {
+    throw new Error(`\u65E0\u6CD5\u8FDE\u63A5\u770B\u677F\u670D\u52A1\uFF08${normalized}\uFF09\uFF1A${errorMessage(error)}`);
+  }
+  const projects = Array.isArray(workspace?.projects) ? workspace.projects : [];
+  const requested = typeof projectId === "string" && projectId.trim() ? projectId.trim() : "";
+  const known = projects.some((p) => p && String(p.id) === requested);
+  const target = known ? requested : projects.length > 0 && typeof projects[0]?.id === "string" ? projects[0].id : requested || null;
+  let snapshot = null;
+  let snapshotError;
+  if (target) {
+    try {
+      snapshot = await fetchJsonWithTimeout(
+        fetchImpl,
+        `${normalized}/api/projects/${encodeURIComponent(target)}/snapshot`,
+        timeoutMs
+      );
+    } catch (error) {
+      snapshotError = errorMessage(error);
+    }
+  } else {
+    try {
+      snapshot = await fetchJsonWithTimeout(fetchImpl, `${normalized}/api/snapshot`, timeoutMs);
+    } catch {
+    }
+  }
+  return {
+    ok: true,
+    base: normalized,
+    projectId: target,
+    workspace,
+    requirements,
+    bugs,
+    snapshot,
+    ...snapshotError ? { snapshotError } : {}
+  };
+}
+function jsonResponse(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+function createPanelRouteHandler(deps = {}) {
+  return async (request) => {
+    try {
+      const url = new URL(request.url);
+      const rawBase = url.searchParams.get("base");
+      const base = rawBase ? normalizeBoardBase(rawBase) : DEFAULT_BOARD_URL;
+      if (!base) {
+        return jsonResponse(400, {
+          ok: false,
+          error: "\u770B\u677F\u5730\u5740\u5FC5\u987B\u662F\u672C\u673A\u56DE\u73AF\u5730\u5740\uFF0C\u4F8B\u5982 http://127.0.0.1:4173"
+        });
+      }
+      const project = url.searchParams.get("project") ?? void 0;
+      const payload = await loadPanelPayload(base, project, deps);
+      return jsonResponse(200, payload);
+    } catch (error) {
+      return jsonResponse(502, { ok: false, error: errorMessage(error) });
+    }
+  };
+}
+function registerPanelRoute(ctx, deps = {}) {
+  const host = ctx;
+  if (!host) return false;
+  const connection = host.connection ?? (typeof host.get === "function" ? host.get("connection") : void 0);
+  const registry = connection?.fetch;
+  if (!registry || typeof registry.register !== "function") return false;
+  registry.register({
+    path: PANEL_ROUTE,
+    methods: ["GET"],
+    requestBody: "buffered",
+    fetch: createPanelRouteHandler(deps)
+  });
+  return true;
+}
+
 // packages/dsh-gatelane/src/host.ts
 var name = "dsh-gatelane";
 var inject = ["tools"];
@@ -236,6 +375,13 @@ function apply(ctx, config = {}) {
   const cli = config.cli ?? process.env.GATELANE_CLI ?? "gatelane";
   const hostCtx = ctx;
   registerTools(hostCtx, defineTool, { cli });
+  if (typeof hostCtx.inject === "function") {
+    hostCtx.inject(["connection"], (scoped) => {
+      registerPanelRoute(scoped);
+    });
+  } else {
+    registerPanelRoute(hostCtx);
+  }
 }
 export {
   apply,

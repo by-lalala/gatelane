@@ -10,6 +10,14 @@ import {
   type HostAgentEvent,
   type SlotState,
 } from './mapping';
+import {
+  DEFAULT_BOARD_URL,
+  PANEL_ROUTE,
+  createPanelRouteHandler,
+  loadPanelPayload,
+  normalizeBoardBase,
+  registerPanelRoute,
+} from './panel';
 
 export {
   DSH_TOOL_COMMANDS,
@@ -18,8 +26,15 @@ export {
   mapHostEventToReport,
   parseEnvelope,
   resolveBoardUrl,
+  DEFAULT_BOARD_URL,
+  PANEL_ROUTE,
+  createPanelRouteHandler,
+  loadPanelPayload,
+  normalizeBoardBase,
+  registerPanelRoute,
 };
 export type { AgentReportArgs, BoardLockInfo, HostAgentEvent, SlotState };
+export type { FetchJson, JsonResponseLike, PanelDeps, PanelPayload } from './panel';
 
 export interface CliRunResult {
   exitCode: number;
@@ -58,7 +73,9 @@ export const dshGatelanePlugin = {
   mapHostEventToReport,
   /** Scheduler guard: enforce `agents.max_total` before launching an agent. */
   canStartAgent,
-  /** UI plugin: embed this URL (or load dist/board-web) inside the host panel. */
+  /** Resolve the loopback GateLane board URL used by the native client panel. */
   resolveBoardUrl,
+  /** Host bridge route for the native client panel (exact Fetch route). */
+  panelRoute: PANEL_ROUTE,
   invokeTool,
 };

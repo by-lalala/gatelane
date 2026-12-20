@@ -156,8 +156,8 @@ flowchart TB
 
 ## 宿主适配
 
-- **dsh 插件（优先）**：`packages/dsh-gatelane` 是薄适配层——工具封装（`gatelane ... --json`）、生命周期事件到 `agent report` 的映射、调度前槽位守卫（`agents.max_total`）、看板 URL 解析；不把 Cordis / dsh SDK 引入核心。
-- **TRAE 兼容**：`packages/trae-mcp` 暴露四个只读工具（`gatelane_status`、`gatelane_next`、`gatelane_gate_report`、`gatelane_board_url`），配合 [examples/skills/gatelane/SKILL.md](examples/skills/gatelane/SKILL.md) 使用；重交互（DAG 拖拽）打开本地看板页面完成。
+- **dsh 插件（优先）**：`packages/dsh-gatelane` 是薄适配层——工具封装（`gatelane ... --json`）、生命周期事件到 `agent report` 的映射、调度前槽位守卫（`agents.max_total`）、看板 URL 解析；左侧菜单栏「GateLane 看板」入口渲染原生 React 面板（总览 / 任务卡 / 需求 / 缺陷 / DAG，不使用 iframe），通过宿主精确 Fetch 路由 `/api/gatelane/panel` 代理本机回环看板；不把 Cordis / dsh SDK 引入核心。
+- **TRAE 兼容**：保留 `packages/trae-mcp`，暴露四个只读工具（`gatelane_status`、`gatelane_next`、`gatelane_gate_report`、`gatelane_board_url`），配合 [examples/skills/gatelane/SKILL.md](examples/skills/gatelane/SKILL.md) 使用；重交互（DAG 拖拽）打开本地看板页面完成。两种宿主适配版本均保留在 `packages/` 下，互不影响。
 
 ## 开发
 

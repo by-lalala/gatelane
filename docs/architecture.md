@@ -81,7 +81,7 @@ cli/gate → adapters/git（name-status + unified diff，支持 worktree）
 
 ## 8. 宿主适配
 
-- `packages/dsh-gatelane`：`mapping.ts` 纯函数（工具命令构造、生命周期事件映射、槽位守卫 `canStartAgent`、看板 URL 解析）+ `invokeTool` 执行 CLI `--json`；不依赖 Cordis / dsh SDK。
+- `packages/dsh-gatelane`：`mapping.ts` 纯函数（工具命令构造、生命周期事件映射、槽位守卫 `canStartAgent`、看板 URL 解析）+ `invokeTool` 执行 CLI `--json`；`panel.ts` 通过 DSH connection 注册 `GET /api/gatelane/panel` 精确 Fetch 路由代理本机看板（仅回环地址）；`client.js` 提供左侧栏入口与原生 React 面板（总览 / 任务卡 / 需求 / 缺陷 / DAG，不使用 iframe）；不依赖 Cordis / dsh SDK。
 - `packages/trae-mcp`：四个只读工具（status / next / gate report / board url），无任何写操作；`examples/skills/gatelane/SKILL.md` 提供流程 Skill 壳。
 
 ## 9. 多项目工作台与开发需求流程
