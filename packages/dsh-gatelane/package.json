@@ -1,0 +1,14 @@
+{
+  "name": "dsh-gatelane",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GateLane adapter plugin for DeepSeek Harness (dsh): thin wrappers over gatelane CLI / snapshot API.",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

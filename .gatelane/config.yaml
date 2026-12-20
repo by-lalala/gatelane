@@ -1,0 +1,9 @@
+version: 1
+project:
+  language: zh-CN
+  name: gatelane
+  description: ""
+  git_url: https://gitee.com/qiaomu_jump/gate-lnae.git
+  git_username: qiaomu_jump
+  push_account: ""
+  agents_doc: AGENTS.md

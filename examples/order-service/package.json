@@ -1,0 +1,12 @@
+{
+  "name": "order-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GateLane 示例夹具仓库（订单导出 CSV）",
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "node --check src/features/order-export/exportCsv.mjs && node --check src/features/order-export/columns.mjs && node --check src/types/orderExport.mjs && node --check src/server/routes/order-export.mjs && node --check src/server/routes/index.mjs && node --check src/features/order-export/permission.mjs && node --check src/pages/order-list/exportButton.mjs",
+    "lint": "node --check src/features/order-export/exportCsv.mjs"
+  }
+}

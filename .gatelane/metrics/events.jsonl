@@ -1,0 +1,17 @@
+{"ts":"2026-12-20T11:31:43+08:00","event":"requirement_created","card":"req-0001","data":{"project":"order-service","title":"订单导出支持按状态筛选"}}
+{"ts":"2026-12-20T11:31:43+08:00","event":"requirement_ai_done","card":"req-0001","data":{"optimizer":"builtin","project":"order-service"}}
+{"ts":"2026-12-20T12:39:00+08:00","event":"requirement_created","card":"req-0002","data":{"project":"gatelane","title":"优化gatelane操作逻辑需求"}}
+{"ts":"2026-12-20T12:39:09+08:00","event":"requirement_ai_done","card":"req-0002","data":{"optimizer":"builtin","project":"gatelane"}}
+{"ts":"2026-12-20T12:39:29+08:00","event":"requirement_confirmed","card":"req-0002","data":{"project":"gatelane","by":"owner"}}
+{"ts":"2026-12-20T12:39:32+08:00","event":"requirement_split","card":"req-0002","data":{"project":"gatelane"}}
+{"ts":"2026-12-20T12:51:50+08:00","event":"requirement_split","card":"req-0002","data":{"project":"gatelane","split_result":true,"candidates":1}}
+{"ts":"2026-12-20T12:52:00+08:00","event":"requirement_split","card":"req-0002","data":{"project":"gatelane","split_result":true,"candidates":3}}
+{"ts":"2026-12-20T12:54:07+08:00","event":"requirement_cards_imported","card":"req-0002","data":{"project":"gatelane","count":3,"cards":["R1","R2","R3"]}}
+{"ts":"2026-12-20T17:03:32+08:00","event":"requirement_ddl_set","card":"req-0002","data":{"project":"gatelane","ddl":"2026-12-31 18:00","previous":null}}
+{"ts":"2026-12-20T17:03:42+08:00","event":"requirement_ddl_set","card":"req-0002","data":{"project":"gatelane","ddl":null,"previous":"2026-12-31 18:00"}}
+{"ts":"2026-12-20T19:12:09+08:00","event":"requirement_created","card":"req-0003","data":{"project":"gatelane","title":"gatelane缺陷修复功能开发"}}
+{"ts":"2026-12-20T19:12:09+08:00","event":"requirement_ai_done","card":"req-0003","data":{"optimizer":"builtin","project":"gatelane"}}
+{"ts":"2026-12-20T19:12:21+08:00","event":"requirement_confirmed","card":"req-0003","data":{"project":"gatelane","by":"owner"}}
+{"ts":"2026-12-20T19:12:23+08:00","event":"requirement_split","card":"req-0003","data":{"project":"gatelane"}}
+{"ts":"2026-12-20T20:06:13+08:00","event":"requirement_split","card":"req-0003","data":{"project":"gatelane","regenerate":true}}
+{"ts":"2026-12-20T20:12:15+08:00","event":"requirement_cards_imported","card":"req-0003","data":{"project":"gatelane","count":8,"cards":["F1","F2","F3","F4","F5","F6","F7","F8"]}}

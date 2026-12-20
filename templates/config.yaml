@@ -1,0 +1,117 @@
+version: 1
+
+project:
+  name: order-service
+  language: zh-CN
+  # description: ""        # 项目简介（项目需求列表顶部展示；留空时从 README.md 自动提取）
+  # git_url: ""            # Git 仓库地址（HTTPS/SSH；留空时自动检测仓库 origin）
+  # git_username: ""       # HTTPS 认证账号（密码/访问令牌保存在工作台 .gatelane/runtime/git-credentials.json，不写入本文件）
+  # push_account: ""       # 推送账号 / 提交者签名（留空时自动检测 git config user.name / user.email）
+  # agents_doc: ""         # AGENTS 文档路径（默认 AGENTS.md）
+
+spec:
+  vague_words: [良好, 较好, 快速, 较快, 合理, 友好, 流畅, 稳定, 可靠, 完善, 方便, 差不多, 尽量, 高效, 清晰, 灵活, 美观]
+
+cards:
+  min_ac: 1
+  max_ac: 7
+  max_changed_files: 10
+  max_changed_lines: 500
+
+plan:
+  mode: first-and-risk          # first-and-risk | always | never
+
+dag:
+  weights:
+    S: 1
+    M: 2
+    L: 3
+
+wip:
+  in_progress: 3
+  in_review: 3
+
+align:                          # 多 Agent 对齐/粒度阈值（见 6.10）
+  max_size_gap: 1
+  max_file_ratio: 3
+
+git:
+  base_branch: main
+  branch_pattern: "feat/{id}-{slug}"
+  worktree_root: "../{repo}-wt"   # 实际目录：<worktree_root>-<id>
+
+verify:
+  timeout_seconds: 600
+  output_tail_lines: 80
+
+gate:
+  strictness: warn               # advisory | warn | block（全局兜底）
+  rules:                         # 按规则覆盖
+    scope: block
+    test_integrity: block
+    contract_integrity: block
+    evidence: block
+    secrets: block
+    protected_paths: block
+    conflict_markers: block
+    debug_residue: warn
+    docs_sync: warn
+    pr_size: warn
+  protected_paths:
+    - ".github/workflows/**"
+    - ".gatelane/**"
+    - "src/legacy/**"
+  shared_files:
+    - "src/server/routes/index.ts"
+    - "package.json"
+    - "CHANGELOG.md"
+  contract_paths:
+    - ".gatelane/specs/**"
+    - "src/types/**"
+  test_patterns:
+    - "**/*.test.*"
+    - "**/*.spec.*"
+    - "**/__tests__/**"
+    - "e2e/**"
+  test_config_files:
+    - "vitest.config.*"
+    - "jest.config.*"
+    - "pyproject.toml"
+  skip_markers:
+    - ".skip("
+    - ".only("
+    - "xit("
+    - "xdescribe("
+    - "@pytest.mark.skip"
+  debug_patterns:
+    - "console.log("
+    - "debugger"
+    - 'print("DEBUG'
+  docs_paths:
+    - "docs/**"
+    - "README.md"
+    - "CHANGELOG.md"
+  pr_size:
+    max_files: 10
+    max_lines: 500
+  secret_allowlist: []           # 正则列表；命中的新增行豁免 G005
+  allowed_extra:                 # 每张卡隐式允许变更的文件（相对仓库根，{id} 为卡号）
+    - ".gatelane/evidence/{id}/manual.yaml"
+    - ".gatelane/plans/{id}.md"
+
+agents:
+  worktree: true
+  default_launch: ""             # 例如 "trae" 或 "claude"；为空则 dispatch 只打印路径
+  max_total: 3                   # 一共允许同时启动/占用槽位的 Agent 数（全局并发上限）
+  max_per_card: 1                # 每张卡最多 1 个 Agent
+  heartbeat_interval_seconds: 15 # agent watch 刷新心跳的周期
+
+board:
+  port: 4173
+  host: 127.0.0.1                # 仅允许回环地址（非回环 --host 拒绝启动）
+  open: true                     # 启动后自动打开浏览器（--no-open 可关）
+  heartbeat_ttl_seconds: 120     # 超过此时长未心跳判为失联
+  snapshot_debounce_ms: 150      # 文件变更 -> SSE 推送的防抖
+
+hooks:
+  pre_push: true

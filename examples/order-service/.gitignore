@@ -1,0 +1,5 @@
+node_modules/
+.gatelane/generated/
+.gatelane/runtime/
+.gatelane/evidence/*/verify.json
+.gatelane/metrics/snapshot.md

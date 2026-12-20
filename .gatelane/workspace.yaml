@@ -1,0 +1,13 @@
+version: 1
+name: GateLane 研发工作台
+# 项目以文件夹分组发现：workspace 根自身（含 .gatelane/cards）与每个 projects_root 下
+# 直接包含 .gatelane/ 的子文件夹。
+projects_root: [".", "examples"]
+include_self: true
+
+# 需求 AI 优化：
+# - command 为空：使用内置模板增强（离线、可审阅草稿）
+# - 配置外部 AI 命令：可用占位符 {input} {output} {title} {project} {id}
+ai:
+  command: ""
+  timeout_seconds: 180

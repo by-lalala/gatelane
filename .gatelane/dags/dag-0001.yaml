@@ -1,0 +1,15 @@
+version: 1
+id: dag-0001
+name: 主题与布局编排
+description: 编排 req-0002 的主题切换、布局优化与文档卡
+cards:
+  - R1
+  - R2
+  - R3
+deps:
+  R2:
+    - R1
+  R3:
+    - R2
+created_at: 2026-12-20T13:18:18+08:00
+updated_at: 2026-12-20T13:18:18+08:00

@@ -1,0 +1,17 @@
+{
+  "name": "trae-gatelane-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only MCP tool surface for TRAE: wraps gatelane status/next/gate report/board url without mutating the repo.",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "gatelane-mcp": "./server.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

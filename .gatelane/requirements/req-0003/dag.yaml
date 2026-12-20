@@ -1,0 +1,45 @@
+version: 1
+requirement: req-0003
+project: gatelane
+cards:
+  - F1
+  - F2
+  - F3
+  - F4
+  - F5
+  - F6
+  - F7
+  - F8
+edges:
+  - from: __start__
+    to: F1
+    on_failure: stop
+  - from: F1
+    to: F2
+    on_failure: stop
+  - from: F2
+    to: F3
+    on_failure: stop
+  - from: F3
+    to: F4
+    on_failure: stop
+  - from: F4
+    to: F5
+    on_failure: stop
+  - from: F5
+    to: F6
+    on_failure: stop
+  - from: F6
+    to: F7
+    on_failure: stop
+  - from: F7
+    to: F8
+    on_failure: stop
+  - from: F8
+    to: __end__
+    on_failure: stop
+start_mode: manual
+schedule: ""
+token_quota: 0
+created_at: 2026-12-20T20:12:23+08:00
+updated_at: 2026-12-20T20:12:23+08:00

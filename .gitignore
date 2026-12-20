@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+web/node_modules/
+packages/*/node_modules/
+.gatelane/runtime/
+.gatelane/generated/
+.gatelane/metrics/snapshot.md
+.gatelane/evidence/*/verify.json
+.trae/
+.screenshots/

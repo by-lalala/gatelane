@@ -1,0 +1,112 @@
+version: 1
+
+project:
+  name: order-service
+  language: zh-CN
+
+spec:
+  vague_words: [良好, 较好, 快速, 较快, 合理, 友好, 流畅, 稳定, 可靠, 完善, 方便, 差不多, 尽量, 高效, 清晰, 灵活, 美观]
+
+cards:
+  min_ac: 1
+  max_ac: 7
+  max_changed_files: 10
+  max_changed_lines: 500
+
+plan:
+  mode: first-and-risk
+
+dag:
+  weights:
+    S: 1
+    M: 2
+    L: 3
+
+wip:
+  in_progress: 3
+  in_review: 3
+
+align:
+  max_size_gap: 1
+  max_file_ratio: 3
+
+git:
+  base_branch: main
+  branch_pattern: "feat/{id}-{slug}"
+  worktree_root: "../{repo}-wt"
+
+verify:
+  timeout_seconds: 120
+  output_tail_lines: 40
+
+gate:
+  strictness: warn
+  rules:
+    scope: block
+    test_integrity: block
+    contract_integrity: block
+    evidence: block
+    secrets: block
+    protected_paths: block
+    conflict_markers: block
+    debug_residue: warn
+    docs_sync: warn
+    pr_size: warn
+  protected_paths:
+    - ".github/workflows/**"
+    - ".gatelane/**"
+    - "src/legacy/**"
+  shared_files:
+    - "src/server/routes/index.mjs"
+    - "package.json"
+    - "CHANGELOG.md"
+  contract_paths:
+    - ".gatelane/specs/**"
+    - "src/types/**"
+  test_patterns:
+    - "**/*.test.*"
+    - "**/*.spec.*"
+    - "**/__tests__/**"
+    - "e2e/**"
+  test_config_files:
+    - "vitest.config.*"
+    - "jest.config.*"
+    - "pyproject.toml"
+  skip_markers:
+    - ".skip("
+    - ".only("
+    - "xit("
+    - "xdescribe("
+    - "@pytest.mark.skip"
+  debug_patterns:
+    - "console.log("
+    - "debugger"
+    - 'print("DEBUG'
+  docs_paths:
+    - "docs/**"
+    - "README.md"
+    - "CHANGELOG.md"
+  pr_size:
+    max_files: 10
+    max_lines: 500
+  secret_allowlist: []
+  allowed_extra:
+    - ".gatelane/evidence/{id}/manual.yaml"
+    - ".gatelane/plans/{id}.md"
+
+agents:
+  worktree: true
+  default_launch: ""
+  max_total: 3
+  max_per_card: 1
+  heartbeat_interval_seconds: 15
+
+board:
+  port: 4173
+  host: 127.0.0.1
+  open: true
+  heartbeat_ttl_seconds: 120
+  snapshot_debounce_ms: 150
+
+hooks:
+  pre_push: true
