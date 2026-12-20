@@ -18,6 +18,7 @@
   ],
   "scripts": {
     "build": "tsup",
+    "build:dsh-plugin": "tsup --config packages/dsh-gatelane/tsup.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "web:build": "pnpm --dir web build"

@@ -57,6 +57,7 @@ export const DSH_TOOL_COMMANDS: Record<string, string[]> = {
   gatelane_status: ['status'],
   gatelane_next: ['next'],
   gatelane_agent_report: ['agent', 'report'],
+  gatelane_agent_list: ['agent', 'list'],
 };
 
 /**
@@ -67,15 +68,18 @@ export function buildToolCommand(tool: string, params: { card?: string; args?: s
   const base = DSH_TOOL_COMMANDS[tool];
   if (!base) return null;
   const out = [...base];
-  const positional = ['dispatch', 'verify', 'agent_report'];
-  if (params.card && (base[0] === 'dispatch' || base[0] === 'verify' || tool === 'gatelane_agent_report')) {
-    out.push(params.card);
-  } else if (params.card && tool === 'gatelane_gate_pr') {
-    out.push('--card', params.card);
-  } else if (params.card && tool === 'gatelane_spec_check') {
-    out.push(params.card);
+  if (params.card) {
+    if (tool === 'gatelane_gate_pr' || tool === 'gatelane_agent_report') {
+      out.push('--card', params.card);
+    } else if (
+      tool === 'gatelane_dispatch' ||
+      tool === 'gatelane_verify' ||
+      tool === 'gatelane_spec_check' ||
+      tool === 'gatelane_card_check'
+    ) {
+      out.push(params.card);
+    }
   }
-  void positional;
   if (params.args?.length) out.push(...params.args);
   out.push('--json');
   return out;

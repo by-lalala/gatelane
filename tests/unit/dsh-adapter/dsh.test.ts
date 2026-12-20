@@ -11,6 +11,7 @@ import {
   invokeTool,
 } from '../../../packages/dsh-gatelane/src/index';
 import { repoRoot } from '../../helpers/repo';
+import { registerTools } from '../../../packages/dsh-gatelane/src/register';
 
 describe('dsh-gatelane adapter: tool wrappers', () => {
   it('exposes spec/card/dag/dispatch/verify/gate/status/next/agent report tools', () => {
@@ -22,6 +23,13 @@ describe('dsh-gatelane adapter: tool wrappers', () => {
     expect(buildToolCommand('gatelane_gate_pr', { card: 'T2' })).toEqual(['gate', 'pr', '--card', 'T2', '--json']);
     expect(buildToolCommand('gatelane_verify', { card: 'T2', args: ['--timeout', '30'] })).toEqual(['verify', 'T2', '--timeout', '30', '--json']);
     expect(buildToolCommand('nope')).toBeNull();
+    expect(DSH_TOOL_COMMANDS.gatelane_agent_list).toEqual(['agent', 'list']);
+    expect(buildToolCommand('gatelane_agent_list')).toEqual(['agent', 'list', '--json']);
+    expect(buildToolCommand('gatelane_card_check', { card: 'T2' })).toEqual(['card', 'check', 'T2', '--json']);
+    expect(buildToolCommand('gatelane_spec_check', { card: 'spec-x' })).toEqual(['spec', 'check', 'spec-x', '--json']);
+    expect(
+      buildToolCommand('gatelane_agent_report', { card: 'T2', args: ['--state', 'working', '--step', '编辑代码'] }),
+    ).toEqual(['agent', 'report', '--card', 'T2', '--state', 'working', '--step', '编辑代码', '--json']);
   });
 
   it('invokeTool spawns gatelane --json and parses the envelope; errors are reported not thrown', async () => {
@@ -45,6 +53,55 @@ describe('dsh-gatelane adapter: tool wrappers', () => {
 
     const unknown = await invokeTool(async () => ({ exitCode: 0, stdout: '{}', stderr: '' }), 'gatelane_rm_rf');
     expect(unknown.ok).toBe(false);
+  });
+});
+
+describe('dsh-gatelane adapter: host tool registration', () => {
+  it('registers all tools and normalizes gatelane JSON envelopes', async () => {
+    const defs: any[] = [];
+    const ctx = { tools: { register(d: unknown) { defs.push(d); } } };
+    const calls: string[][] = [];
+    const names = registerTools(ctx as any, (o: any) => o, {
+      cli: 'gatelane',
+      run: async (argv) => {
+        calls.push(argv);
+        return { exitCode: 0, stdout: JSON.stringify({ ok: true, command: 'status', data: { ready: 1 }, issues: [] }), stderr: '' };
+      },
+    });
+    expect(names).toHaveLength(12);
+    expect(defs).toHaveLength(12);
+    const status = defs.find((d) => d.name === 'gatelane_status');
+    expect(status).toBeDefined();
+    const out = await status.execute({ args: undefined }, {});
+    expect(calls[0]).toEqual(['status', '--json']);
+    expect(JSON.parse(out)).toEqual({ ok: true, command: 'status', data: { ready: 1 }, issues: [] });
+    const report = defs.find((d) => d.name === 'gatelane_agent_report');
+    await report.execute({ card: 'T2', args: ['--state', 'working'] }, {});
+    expect(calls[1]).toEqual(['agent', 'report', '--card', 'T2', '--state', 'working', '--json']);
+  });
+
+  it('turns missing CLI / non-JSON output into a host error envelope', async () => {
+    const defs: any[] = [];
+    const ctx = { tools: { register(d: unknown) { defs.push(d); } } };
+    registerTools(ctx as any, (o: any) => o, {
+      run: async () => {
+        throw new Error('spawn gatelane ENOENT');
+      },
+    });
+    const next = defs.find((d) => d.name === 'gatelane_next');
+    const out = JSON.parse(await next.execute({}, {}));
+    expect(out.ok).toBe(false);
+    expect(out.issues[0].rule).toBe('HOST');
+    expect(out.issues[0].message).toContain('无法执行 gatelane');
+    expect(out.issues[0].hint).toContain('GATELANE_CLI');
+
+    const defs2: any[] = [];
+    registerTools({ tools: { register(d: unknown) { defs2.push(d); } } } as any, (o: any) => o, {
+      run: async () => ({ exitCode: 2, stdout: 'oops', stderr: 'bad args' }),
+    });
+    const out2 = JSON.parse(await defs2.find((d) => d.name === 'gatelane_status').execute({}, {}));
+    expect(out2.ok).toBe(false);
+    expect(out2.issues[0].message).toContain('不是合法 JSON');
   });
 });
 
